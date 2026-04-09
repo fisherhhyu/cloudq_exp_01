@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= article ? article.title + ' - ' : '' %>腾讯云智能顾问(TSA)实验案例</title>
+  <link rel="stylesheet" href="/public/css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <a href="/" class="logo">
+        <span class="logo-icon">&#9729;</span>
+        <span class="logo-text">腾讯云智能顾问(TSA)</span>
+        <span class="logo-divider">|</span>
+        <span class="logo-sub">实验案例</span>
+      </a>
+    </div>
+  </header>
+  <main class="main">
+    <div class="container">
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert"><%= error %></div>
+      <% } %>
+
+      <% if (article) { %>
+        <article class="article-detail">
+          <a href="/" class="back-link">&larr; 返回文章列表</a>
+          <div class="article-detail-header">
+            <span class="article-category"><%= article.category || '最佳实践' %></span>
+            <h1><%= article.title %></h1>
+            <div class="article-meta">
+              <span class="article-author"><%= article.author || '腾讯云智能顾问' %></span>
+              <span class="article-date"><%= article.published_at ? new Date(article.published_at).toLocaleDateString('zh-CN') : '' %></span>
+            </div>
+          </div>
+          <div class="article-content">
+            <%- article.content %>
+          </div>
+          <div class="article-footer">
+            <a href="/" class="back-link">&larr; 返回文章列表</a>
+          </div>
+        </article>
+      <% } else { %>
+        <div class="empty">
+          <h2>文章未找到</h2>
+          <p>您访问的文章不存在或已被删除</p>
+          <a href="/" class="page-btn">返回首页</a>
+        </div>
+      <% } %>
+    </div>
+  </main>
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 腾讯云智能顾问(TSA)实验案例</p>
+    </div>
+  </footer>
+</body>
+</html>

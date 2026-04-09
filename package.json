@@ -1,0 +1,19 @@
+{
+  "name": "tech-blog",
+  "version": "1.0.0",
+  "description": "腾讯云智能顾问科技博客",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "crawl": "node -e \"require('./services/crawler').crawlArticles().then(() => process.exit(0)).catch(e => { console.error(e); process.exit(1); })\""
+  },
+  "dependencies": {
+    "axios": "^1.7.0",
+    "cheerio": "^1.0.0",
+    "cos-nodejs-sdk-v5": "^2.15.4",
+    "ejs": "^3.1.10",
+    "express": "^4.21.0",
+    "ioredis": "^5.4.0",
+    "mysql2": "^3.11.0"
+  }
+}

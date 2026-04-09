@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>腾讯云智能顾问(TSA)实验案例</title>
+  <link rel="stylesheet" href="/public/css/style.css">
+  <style>
+    .tabs {
+      display: flex;
+      gap: 0;
+      margin-bottom: 24px;
+      border-bottom: 2px solid #e0e0e0;
+    }
+    .tab-btn {
+      padding: 10px 24px;
+      font-size: 15px;
+      font-weight: 500;
+      color: #666;
+      background: none;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.2s;
+    }
+    .tab-btn:hover { color: #0052d9; }
+    .tab-btn.active {
+      color: #0052d9;
+      font-weight: 600;
+    }
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: #0052d9;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .slide-card {
+      background: #fff;
+      border-radius: 12px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      transition: transform 0.2s, box-shadow 0.2s;
+      overflow: hidden;
+      display: block;
+    }
+    .slide-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0,82,217,0.12);
+    }
+    .slide-card-body { padding: 24px; }
+    .slide-card-body .slide-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #0a0f1c, #1a1a3e);
+      color: #00ffcc;
+      padding: 2px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+    .slide-card-body h2 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1a1a2e;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+    .slide-card-body p {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 16px;
+    }
+    .slide-card-body .slide-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #999;
+    }
+    .slide-card-body .slide-action {
+      color: #0052d9;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <a href="/" class="logo">
+        <span class="logo-icon">&#9729;</span>
+        <span class="logo-text">腾讯云智能顾问(TSA)</span>
+        <span class="logo-divider">|</span>
+        <span class="logo-sub">实验案例</span>
+      </a>
+    </div>
+  </header>
+  <main class="main">
+    <div class="container">
+      <div class="hero">
+        <h1>腾讯云智能顾问(TSA)实验案例</h1>
+        <p class="hero-desc">通过故障注入与架构治理，实战验证 CloudQ 智能运维能力</p>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="articles">文章</button>
+        <button class="tab-btn" data-tab="slides">演示文稿</button>
+      </div>
+
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert"><%= error %></div>
+      <% } %>
+
+      <!-- 文章 TAB -->
+      <div id="tab-articles" class="tab-panel active">
+        <div class="article-grid">
+          <% articles.forEach(function(article) { %>
+            <a href="/article/<%= article.id %>" class="article-card">
+              <div class="article-card-body">
+                <span class="article-category"><%= article.category || '最佳实践' %></span>
+                <h2 class="article-title"><%= article.title %></h2>
+                <p class="article-summary"><%= article.summary || '' %></p>
+                <div class="article-meta">
+                  <span class="article-author"><%= article.author || '腾讯云智能顾问' %></span>
+                  <span class="article-date"><%= article.published_at ? new Date(article.published_at).toLocaleDateString('zh-CN') : '' %></span>
+                </div>
+              </div>
+            </a>
+          <% }); %>
+        </div>
+
+        <% if (articles.length === 0) { %>
+          <div class="empty">暂无文章</div>
+        <% } %>
+
+        <% if (pagination.totalPages > 1) { %>
+          <div class="pagination">
+            <% if (pagination.page > 1) { %>
+              <a href="/?page=<%= pagination.page - 1 %>" class="page-btn">上一页</a>
+            <% } %>
+            <span class="page-info">第 <%= pagination.page %> / <%= pagination.totalPages %> 页（共 <%= pagination.total %> 篇）</span>
+            <% if (pagination.page < pagination.totalPages) { %>
+              <a href="/?page=<%= pagination.page + 1 %>" class="page-btn">下一页</a>
+            <% } %>
+          </div>
+        <% } %>
+      </div>
+
+      <!-- 演示文稿 TAB -->
+      <div id="tab-slides" class="tab-panel">
+        <div class="article-grid">
+          <a href="/public/slides/experiment-1.html" target="_blank" class="slide-card">
+            <div class="slide-card-body">
+              <span class="slide-badge">Slides</span>
+              <h2>实验案例一：Redis 缓存层连接故障</h2>
+              <p>模拟 Redis 连接地址配置错误导致缓存不可达，验证 CloudQ 架构评估与 CLS 日志分析的故障检测能力。</p>
+              <div class="slide-meta">
+                <span>13 slides</span>
+                <span class="slide-action">打开演示 &rarr;</span>
+              </div>
+            </div>
+          </a>
+          <a href="/public/slides/experiment-2.html" target="_blank" class="slide-card">
+            <div class="slide-card-body">
+              <span class="slide-badge">Slides</span>
+              <h2>实验案例二：CDB 数据库层慢查询</h2>
+              <p>模拟 SQL 查询未加 LIMIT 限制导致全表扫描，验证 CloudQ 对数据库性能问题的检测与定位能力。</p>
+              <div class="slide-meta">
+                <span>13 slides</span>
+                <span class="slide-action">打开演示 &rarr;</span>
+              </div>
+            </div>
+          </a>
+          <a href="/public/slides/experiment-3.html" target="_blank" class="slide-card">
+            <div class="slide-card-body">
+              <span class="slide-badge">Slides</span>
+              <h2>实验案例三：应用层事件循环阻塞</h2>
+              <p>在 Node.js 健康检查端点注入同步阻塞，验证 CloudQ 对应用层单线程故障的检测能力。</p>
+              <div class="slide-meta">
+                <span>13 slides</span>
+                <span class="slide-action">打开演示 &rarr;</span>
+              </div>
+            </div>
+          </a>
+          <a href="/public/slides/experiment-4.html" target="_blank" class="slide-card">
+            <div class="slide-card-body">
+              <span class="slide-badge">Slides</span>
+              <h2>实验案例四：Nginx 反向代理配置故障定位</h2>
+              <p>模拟 Nginx upstream 配置错误导致 502，通过 CloudQ 三维度能力（评估+日志+监控）精准定位根因。</p>
+              <div class="slide-meta">
+                <span>13 slides</span>
+                <span class="slide-action">打开演示 &rarr;</span>
+              </div>
+            </div>
+          </a>
+          <a href="/public/slides/escort-guard.html" target="_blank" class="slide-card">
+            <div class="slide-card-body">
+              <span class="slide-badge">Slides</span>
+              <h2>从表格到架构图再到IM：智能顾问 CloudQ 重保护航</h2>
+              <p>以 SH-WEB 架构为例，对比传统重保与智能顾问 CloudQ 护航的全流程差异——从离线文档到架构图驱动。</p>
+              <div class="slide-meta">
+                <span>12 slides</span>
+                <span class="slide-action">打开演示 &rarr;</span>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 腾讯云智能顾问(TSA)实验案例</p>
+    </div>
+  </footer>
+  <script>
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+    // Support direct link to slides tab via hash
+    if (window.location.hash === '#slides') {
+      document.querySelector('[data-tab="slides"]').click();
+    }
+  </script>
+</body>
+</html>

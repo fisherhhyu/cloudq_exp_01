@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>从表格到架构图再到IM：智能顾问 CloudQ 如何重新定义重保护航</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Source+Code+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===========================================
+   VIEWPORT FITTING: MANDATORY BASE STYLES
+   =========================================== */
+html, body {
+    height: 100%;
+    overflow-x: hidden;
+}
+html {
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+}
+.slide {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+.slide-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-height: 100%;
+    overflow: hidden;
+    padding: var(--slide-padding);
+}
+:root {
+    --title-size: clamp(1.5rem, 5vw, 4rem);
+    --h2-size: clamp(1.25rem, 3.5vw, 2.5rem);
+    --h3-size: clamp(1rem, 2.5vw, 1.75rem);
+    --body-size: clamp(0.75rem, 1.5vw, 1.125rem);
+    --small-size: clamp(0.65rem, 1vw, 0.875rem);
+    --slide-padding: clamp(1rem, 4vw, 4rem);
+    --content-gap: clamp(0.5rem, 2vw, 2rem);
+    --element-gap: clamp(0.25rem, 1vw, 1rem);
+    --bg-primary: #0a0f1c;
+    --bg-secondary: #0e1530;
+    --cyan: #00ffcc;
+    --magenta: #ff00aa;
+    --cyan-dim: rgba(0, 255, 204, 0.15);
+    --magenta-dim: rgba(255, 0, 170, 0.15);
+    --text-primary: #e0e6f0;
+    --text-secondary: #8892a8;
+    --success: #00ff88;
+    --danger: #ff3366;
+    --warning: #ffaa00;
+}
+.card, .container, .content-box {
+    max-width: min(90vw, 1000px);
+    max-height: min(80vh, 700px);
+}
+.feature-list, .bullet-list {
+    gap: clamp(0.4rem, 1vh, 1rem);
+}
+.feature-list li, .bullet-list li {
+    font-size: var(--body-size);
+    line-height: 1.4;
+}
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: clamp(0.5rem, 1.5vw, 1rem);
+}
+img, .image-container {
+    max-width: 100%;
+    max-height: min(50vh, 400px);
+    object-fit: contain;
+}
+@media (max-height: 700px) {
+    :root {
+        --slide-padding: clamp(0.75rem, 3vw, 2rem);
+        --content-gap: clamp(0.4rem, 1.5vw, 1rem);
+        --title-size: clamp(1.25rem, 4.5vw, 2.5rem);
+        --h2-size: clamp(1rem, 3vw, 1.75rem);
+    }
+}
+@media (max-height: 600px) {
+    :root {
+        --slide-padding: clamp(0.5rem, 2.5vw, 1.5rem);
+        --content-gap: clamp(0.3rem, 1vw, 0.75rem);
+        --title-size: clamp(1.1rem, 4vw, 2rem);
+        --body-size: clamp(0.7rem, 1.2vw, 0.95rem);
+    }
+    .nav-dots, .keyboard-hint, .decorative {
+        display: none;
+    }
+}
+@media (max-height: 500px) {
+    :root {
+        --slide-padding: clamp(0.4rem, 2vw, 1rem);
+        --title-size: clamp(1rem, 3.5vw, 1.5rem);
+        --h2-size: clamp(0.9rem, 2.5vw, 1.25rem);
+        --body-size: clamp(0.65rem, 1vw, 0.85rem);
+    }
+}
+@media (max-width: 600px) {
+    :root {
+        --title-size: clamp(1.25rem, 7vw, 2.5rem);
+    }
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+    html {
+        scroll-behavior: auto;
+    }
+}
+
+/* ===========================================
+   NEON CYBER THEME
+   =========================================== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: 'Source Code Pro', monospace;
+    font-size: var(--body-size);
+}
+
+/* Grid background pattern */
+.slide::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(0, 255, 204, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 204, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.slide-content {
+    z-index: 1;
+    align-items: center;
+}
+
+/* Neon headings */
+h1, h2, h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+}
+
+h1 {
+    font-size: var(--title-size);
+    color: var(--cyan);
+    text-shadow: 0 0 20px rgba(0, 255, 204, 0.5), 0 0 60px rgba(0, 255, 204, 0.2);
+}
+h2 {
+    font-size: var(--h2-size);
+    color: var(--cyan);
+    text-shadow: 0 0 15px rgba(0, 255, 204, 0.4);
+    margin-bottom: var(--content-gap);
+}
+h3 {
+    font-size: var(--h3-size);
+    color: var(--magenta);
+    text-shadow: 0 0 10px rgba(255, 0, 170, 0.4);
+}
+
+/* Slide number badge */
+.slide-num {
+    position: absolute;
+    top: clamp(0.5rem, 1.5vw, 1rem);
+    right: clamp(0.5rem, 1.5vw, 1rem);
+    font-family: 'Orbitron', sans-serif;
+    font-size: var(--small-size);
+    color: var(--cyan);
+    opacity: 0.4;
+    z-index: 2;
+}
+
+/* Neon cards */
+.neon-card {
+    background: rgba(14, 21, 48, 0.8);
+    border: 1px solid rgba(0, 255, 204, 0.2);
+    border-radius: 12px;
+    padding: clamp(0.75rem, 2vw, 1.5rem);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 20px rgba(0, 255, 204, 0.05), inset 0 0 20px rgba(0, 255, 204, 0.02);
+    width: min(90%, 900px);
+}
+
+.neon-card.magenta {
+    border-color: rgba(255, 0, 170, 0.25);
+    box-shadow: 0 0 20px rgba(255, 0, 170, 0.05), inset 0 0 20px rgba(255, 0, 170, 0.02);
+}
+
+/* Bullet lists */
+.cyber-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.3rem, 0.8vh, 0.7rem);
+    padding: 0;
+}
+.cyber-list li {
+    font-size: var(--body-size);
+    line-height: 1.5;
+    padding-left: 1.5em;
+    position: relative;
+}
+.cyber-list li::before {
+    content: '▹';
+    position: absolute;
+    left: 0;
+    color: var(--cyan);
+    text-shadow: 0 0 6px var(--cyan);
+}
+
+/* Terminal block */
+.terminal {
+    background: #0c0c0c;
+    border: 1px solid rgba(0, 255, 204, 0.3);
+    border-radius: 8px;
+    padding: clamp(0.5rem, 1.5vw, 1rem);
+    font-family: 'Source Code Pro', monospace;
+    font-size: clamp(0.6rem, 1.1vw, 0.85rem);
+    color: #b0ffb0;
+    overflow-x: auto;
+    width: min(90%, 750px);
+    text-align: left;
+}
+.terminal .prompt { color: var(--cyan); }
+.terminal .comment { color: #666; }
+
+/* Code diff */
+.diff-block {
+    background: #0c0c0c;
+    border: 1px solid rgba(0, 255, 204, 0.3);
+    border-radius: 8px;
+    padding: clamp(0.5rem, 1.5vw, 1rem);
+    font-family: 'Source Code Pro', monospace;
+    font-size: clamp(0.6rem, 1.1vw, 0.85rem);
+    width: min(90%, 650px);
+    text-align: left;
+}
+.diff-remove {
+    color: var(--danger);
+    background: rgba(255, 51, 102, 0.1);
+    display: block;
+    padding: 2px 4px;
+    border-radius: 2px;
+}
+.diff-add {
+    color: var(--success);
+    background: rgba(0, 255, 136, 0.1);
+    display: block;
+    padding: 2px 4px;
+    border-radius: 2px;
+}
+
+/* Status codes coloring */
+.status-200 { color: var(--success); font-weight: 700; }
+.status-502 { color: var(--danger); font-weight: 700; }
+
+/* Glow label */
+.glow-label {
+    display: inline-block;
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(0.65rem, 1.2vw, 0.95rem);
+    color: var(--magenta);
+    text-shadow: 0 0 10px rgba(255, 0, 170, 0.6);
+    border: 1px solid rgba(255, 0, 170, 0.4);
+    padding: clamp(0.2rem, 0.5vw, 0.4rem) clamp(0.5rem, 1vw, 1rem);
+    border-radius: 20px;
+    margin-top: var(--element-gap);
+}
+
+/* Three-column summary cards */
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(0.5rem, 1.5vw, 1.2rem);
+    width: min(95%, 950px);
+}
+@media (max-width: 700px) {
+    .summary-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.summary-card {
+    background: rgba(14, 21, 48, 0.9);
+    border-radius: 12px;
+    padding: clamp(0.6rem, 1.5vw, 1.2rem);
+    text-align: center;
+    border: 1px solid rgba(0, 255, 204, 0.15);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+.summary-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 25px rgba(0, 255, 204, 0.15);
+}
+.summary-card .card-icon {
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    margin-bottom: clamp(0.3rem, 0.5vh, 0.6rem);
+}
+.summary-card h3 {
+    font-size: clamp(0.75rem, 1.4vw, 1.05rem);
+    margin-bottom: clamp(0.2rem, 0.4vh, 0.5rem);
+}
+.summary-card p {
+    font-size: clamp(0.6rem, 1vw, 0.8rem);
+    color: var(--text-secondary);
+    line-height: 1.4;
+}
+
+/* Subtitle styling */
+.subtitle {
+    font-family: 'Source Code Pro', monospace;
+    font-size: clamp(0.8rem, 1.8vw, 1.3rem);
+    color: var(--text-secondary);
+    margin-top: var(--element-gap);
+}
+.brand {
+    font-family: 'Orbitron', sans-serif;
+    font-size: var(--small-size);
+    color: var(--magenta);
+    text-shadow: 0 0 8px rgba(255, 0, 170, 0.5);
+    margin-top: var(--content-gap);
+    letter-spacing: 0.15em;
+}
+
+/* Flow diagram text */
+.flow-text {
+    font-family: 'Source Code Pro', monospace;
+    font-size: clamp(0.6rem, 1.1vw, 0.85rem);
+    color: var(--text-primary);
+    background: rgba(0, 0, 0, 0.3);
+    padding: clamp(0.4rem, 1vw, 0.8rem);
+    border-radius: 6px;
+    border-left: 3px solid var(--cyan);
+    margin: var(--element-gap) 0;
+}
+.flow-text .fail { color: var(--danger); }
+.flow-text .ok { color: var(--success); }
+
+/* Insight list */
+.insight-list {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.5rem, 1.5vh, 1.2rem);
+    width: min(90%, 750px);
+}
+.insight-list li {
+    font-size: var(--body-size);
+    line-height: 1.6;
+    padding: clamp(0.5rem, 1vw, 1rem);
+    background: rgba(14, 21, 48, 0.7);
+    border-left: 3px solid var(--magenta);
+    border-radius: 0 8px 8px 0;
+}
+.insight-list li strong {
+    color: var(--cyan);
+}
+
+/* ===========================================
+   WECHAT WORK CHAT MOCKUP
+   =========================================== */
+.phone-frame {
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 0;
+    width: min(92%, 400px);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5), 0 0 15px rgba(0, 255, 204, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    overflow: hidden;
+    max-height: 70vh;
+    display: flex;
+    flex-direction: column;
+}
+.wechat-header {
+    background: #f7f7f7;
+    color: #333;
+    border-bottom: 1px solid #e0e0e0;
+    padding: clamp(6px, 1vw, 10px) clamp(10px, 2vw, 16px);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: clamp(0.7rem, 1.2vw, 0.9rem);
+    flex-shrink: 0;
+    font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+.wechat-header .status-bar {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    font-size: clamp(0.5rem, 0.8vw, 0.65rem);
+    color: #aaa;
+    padding: 2px 4px 4px;
+}
+.chat-avatar {
+    width: 28px; height: 28px;
+    border-radius: 4px;
+    background: linear-gradient(135deg, #00ffcc, #0088ff);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+.chat-avatar.user-avatar {
+    background: linear-gradient(135deg, #ff8800, #ff00aa);
+}
+.wechat-chat {
+    background: #f5f5f5;
+    padding: clamp(8px, 1.2vw, 14px);
+    font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    font-size: clamp(0.6rem, 1.1vw, 0.82rem);
+    flex: 1;
+    overflow-y: auto;
+    max-height: 55vh;
+}
+.wechat-chat::-webkit-scrollbar { width: 3px; }
+.wechat-chat::-webkit-scrollbar-thumb { background: #bbb; border-radius: 3px; }
+.msg-row { display: flex; margin: clamp(4px, 0.6vw, 8px) 0; gap: 6px; align-items: flex-start; }
+.msg-row.user { flex-direction: row-reverse; }
+.msg-bubble {
+    max-width: 78%;
+    padding: clamp(6px, 0.8vw, 10px) clamp(8px, 1vw, 12px);
+    border-radius: 8px;
+    line-height: 1.55;
+    word-break: break-all;
+    position: relative;
+    font-size: clamp(0.58rem, 1vw, 0.8rem);
+}
+.msg-row.bot .msg-bubble {
+    background: #e8e8e8;
+    color: #333;
+    border-top-left-radius: 2px;
+    text-align: left;
+}
+.msg-row.bot .msg-bubble::before {
+    content: '';
+    position: absolute;
+    left: -6px;
+    top: 10px;
+    border: 6px solid transparent;
+    border-right-color: #e8e8e8;
+    border-left: 0;
+}
+.msg-row.user .msg-bubble {
+    background: #b2d8f5;
+    color: #333;
+    border-top-right-radius: 2px;
+    text-align: left;
+}
+.msg-row.user .msg-bubble::before {
+    content: '';
+    position: absolute;
+    right: -6px;
+    top: 10px;
+    border: 6px solid transparent;
+    border-left-color: #b2d8f5;
+    border-right: 0;
+}
+.msg-time {
+    font-size: clamp(0.45rem, 0.7vw, 0.6rem);
+    color: #999;
+    text-align: center;
+    margin: clamp(4px, 0.8vw, 8px) 0;
+}
+.chat-status-ok { color: #07c160; font-weight: 600; }
+.chat-status-warn { color: #fa5151; font-weight: 600; }
+.chat-mono {
+    font-family: 'Source Code Pro', monospace;
+    font-size: clamp(0.55rem, 0.9vw, 0.72rem);
+    background: #f5f5f5;
+    padding: 4px 6px;
+    border-radius: 4px;
+    display: block;
+    margin: 3px 0;
+    line-height: 1.5;
+    word-break: break-all;
+}
+.chat-divider {
+    border: 0;
+    border-top: 1px solid #ddd;
+    margin: 4px 0;
+}
+.chat-section-title {
+    font-weight: 700;
+    font-size: clamp(0.6rem, 1vw, 0.78rem);
+    margin: 4px 0 2px;
+    color: #333;
+}
+
+/* ===========================================
+   NAVIGATION
+   =========================================== */
+.nav-dots {
+    position: fixed;
+    right: clamp(0.5rem, 1.5vw, 1.5rem);
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 100;
+}
+.nav-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(0, 255, 204, 0.2);
+    border: 1px solid rgba(0, 255, 204, 0.3);
+    cursor: pointer;
+    transition: all 0.3s;
+}
+.nav-dot.active {
+    background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan);
+    transform: scale(1.3);
+}
+.progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--cyan), var(--magenta));
+    z-index: 100;
+    transition: width 0.3s;
+    box-shadow: 0 0 10px var(--cyan);
+}
+.keyboard-hint {
+    position: fixed;
+    bottom: clamp(0.5rem, 1.5vw, 1rem);
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Source Code Pro', monospace;
+    font-size: clamp(0.5rem, 0.8vw, 0.7rem);
+    color: rgba(0, 255, 204, 0.3);
+    z-index: 100;
+}
+
+/* ===========================================
+   ANIMATIONS
+   =========================================== */
+@keyframes neonPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes glowBorder {
+    0%, 100% { border-color: rgba(0, 255, 204, 0.2); }
+    50% { border-color: rgba(0, 255, 204, 0.5); }
+}
+.slide.active .animate-in {
+    animation: slideUp 0.6s ease-out both;
+}
+.slide.active .animate-in:nth-child(2) { animation-delay: 0.15s; }
+.slide.active .animate-in:nth-child(3) { animation-delay: 0.3s; }
+.slide.active .animate-in:nth-child(4) { animation-delay: 0.45s; }
+
+/* Decorative corner brackets */
+.corner-decor {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    z-index: 2;
+    opacity: 0.15;
+}
+.corner-decor.tl { top: 15px; left: 15px; border-top: 2px solid var(--cyan); border-left: 2px solid var(--cyan); }
+.corner-decor.tr { top: 15px; right: 15px; border-top: 2px solid var(--cyan); border-right: 2px solid var(--cyan); }
+.corner-decor.bl { bottom: 15px; left: 15px; border-bottom: 2px solid var(--magenta); border-left: 2px solid var(--magenta); }
+.corner-decor.br { bottom: 15px; right: 15px; border-bottom: 2px solid var(--magenta); border-right: 2px solid var(--magenta); }
+
+/* End slide special */
+.end-tagline {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.2rem, 4vw, 3rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--cyan), var(--magenta));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    filter: drop-shadow(0 0 20px rgba(0, 255, 204, 0.3));
+}
+.end-sub {
+    font-family: 'Source Code Pro', monospace;
+    font-size: clamp(0.7rem, 1.5vw, 1.1rem);
+    color: var(--text-secondary);
+    margin-top: var(--content-gap);
+    letter-spacing: 0.1em;
+}
+
+/* Loop badge */
+.loop-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: clamp(0.3rem, 0.5vw, 0.5rem);
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(0.7rem, 1.3vw, 1rem);
+    color: var(--cyan);
+    border: 1px solid rgba(0, 255, 204, 0.3);
+    padding: clamp(0.3rem, 0.6vw, 0.5rem) clamp(0.6rem, 1.2vw, 1.2rem);
+    border-radius: 30px;
+    background: rgba(0, 255, 204, 0.05);
+    animation: glowBorder 3s infinite;
+}
+.loop-badge .arrow { color: var(--magenta); }
+
+/* ===========================================
+   IMAGE LIGHTBOX (click to zoom)
+   =========================================== */
+.lightbox-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.92);
+    z-index: 9999;
+    cursor: zoom-out;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(4px);
+}
+.lightbox-overlay.active {
+    display: flex;
+}
+.lightbox-overlay img {
+    max-width: 92vw;
+    max-height: 92vh;
+    object-fit: contain;
+    border-radius: 8px;
+    box-shadow: 0 0 40px rgba(0, 255, 204, 0.2);
+    cursor: default;
+}
+.lightbox-close {
+    position: fixed;
+    top: 16px;
+    right: 20px;
+    font-size: 28px;
+    color: #fff;
+    background: none;
+    border: none;
+    cursor: pointer;
+    z-index: 10000;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+    font-family: sans-serif;
+}
+.lightbox-close:hover { opacity: 1; }
+.slide-content img:not(.chat-avatar img) {
+    cursor: zoom-in;
+}
+
+.end-article-link {
+    display: inline-block;
+    font-family: 'Source Code Pro', monospace;
+    font-size: clamp(0.7rem, 1.2vw, 0.95rem);
+    color: var(--cyan);
+    text-decoration: none;
+    border: 1px solid rgba(0, 255, 204, 0.3);
+    padding: clamp(0.3rem, 0.6vw, 0.5rem) clamp(0.8rem, 1.5vw, 1.5rem);
+    border-radius: 8px;
+    background: rgba(0, 255, 204, 0.05);
+    transition: all 0.3s;
+    margin-top: var(--element-gap);
+}
+.end-article-link:hover {
+    background: rgba(0, 255, 204, 0.15);
+    border-color: var(--cyan);
+    box-shadow: 0 0 15px rgba(0, 255, 204, 0.2);
+}
+
+/* ===========================================
+   COMPARISON TABLE
+   =========================================== */
+.compare-table {
+    width: min(90%, 800px);
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(0, 255, 204, 0.2);
+    font-size: clamp(0.6rem, 1.1vw, 0.85rem);
+}
+.compare-table th {
+    background: rgba(0, 255, 204, 0.1);
+    color: var(--cyan);
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(0.6rem, 1vw, 0.8rem);
+    padding: clamp(0.4rem, 0.8vw, 0.7rem) clamp(0.5rem, 1vw, 1rem);
+    text-align: center;
+    border-bottom: 1px solid rgba(0, 255, 204, 0.2);
+}
+.compare-table td {
+    padding: clamp(0.4rem, 0.8vw, 0.7rem) clamp(0.5rem, 1vw, 1rem);
+    border-bottom: 1px solid rgba(0, 255, 204, 0.08);
+    text-align: center;
+    color: var(--text-primary);
+}
+.compare-table tr:last-child td {
+    border-bottom: none;
+}
+.compare-table .label-col {
+    text-align: left;
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+.compare-table .old-way {
+    color: var(--danger);
+    opacity: 0.85;
+}
+.compare-table .new-way {
+    color: var(--success);
+    font-weight: 600;
+}
+
+/* Two-column cards */
+.two-col-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: clamp(0.5rem, 1.5vw, 1.2rem);
+    width: min(95%, 900px);
+}
+@media (max-width: 700px) {
+    .two-col-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Pain point cards */
+.pain-card {
+    background: rgba(14, 21, 48, 0.9);
+    border-radius: 12px;
+    padding: clamp(0.7rem, 1.5vw, 1.2rem);
+    border: 1px solid rgba(255, 51, 102, 0.25);
+    text-align: left;
+    box-shadow: 0 0 15px rgba(255, 51, 102, 0.05);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+.pain-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 25px rgba(255, 51, 102, 0.15);
+}
+.pain-card .card-icon {
+    font-size: clamp(1.3rem, 2.5vw, 2rem);
+    margin-bottom: clamp(0.2rem, 0.4vh, 0.5rem);
+}
+.pain-card h3 {
+    font-size: clamp(0.7rem, 1.2vw, 0.95rem);
+    color: var(--danger);
+    margin-bottom: clamp(0.2rem, 0.3vh, 0.4rem);
+}
+.pain-card p {
+    font-size: clamp(0.6rem, 1vw, 0.8rem);
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+/* Skill tags */
+.skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(0.3rem, 0.6vw, 0.6rem);
+    justify-content: center;
+    margin-top: var(--element-gap);
+}
+.skill-tag {
+    display: inline-block;
+    font-family: 'Source Code Pro', monospace;
+    font-size: clamp(0.55rem, 0.9vw, 0.75rem);
+    color: var(--cyan);
+    border: 1px solid rgba(0, 255, 204, 0.3);
+    padding: clamp(0.15rem, 0.3vw, 0.3rem) clamp(0.4rem, 0.8vw, 0.8rem);
+    border-radius: 16px;
+    background: rgba(0, 255, 204, 0.05);
+}
+</style>
+</head>
+<body>
+
+<!-- Progress bar -->
+<div class="progress-bar" id="progressBar" style="width: 0%"></div>
+
+<!-- Navigation dots -->
+<nav class="nav-dots" id="navDots"></nav>
+
+<!-- Keyboard hint -->
+<div class="keyboard-hint">[ &larr; &rarr; ] Navigate &middot; [ Esc ] Overview</div>
+
+<!-- ===================== SLIDE 1: Title ===================== -->
+<section class="slide" id="slide-1">
+    <div class="corner-decor tl decorative"></div>
+    <div class="corner-decor tr decorative"></div>
+    <div class="corner-decor bl decorative"></div>
+    <div class="corner-decor br decorative"></div>
+    <div class="slide-content" style="text-align: center; gap: var(--element-gap);">
+        <h1 class="animate-in" style="animation: neonPulse 3s infinite;">从表格到架构图再到IM</h1>
+        <p class="subtitle animate-in">智能顾问 CloudQ 如何重新定义重保护航</p>
+        <p class="brand animate-in">腾讯云智能顾问(TSA) &nbsp;|&nbsp; CloudQ &nbsp;|&nbsp; 2026</p>
+    </div>
+    <span class="slide-num">01 / 13</span>
+</section>
+
+<!-- ===================== SLIDE 2: SH-WEB 架构概览 ===================== -->
+<section class="slide" id="slide-2">
+    <div class="corner-decor tl decorative"></div>
+    <div class="corner-decor br decorative"></div>
+    <div class="slide-content" style="text-align: center; gap: var(--element-gap);">
+        <h2 class="animate-in">SH-WEB 架构概览</h2>
+        <div class="animate-in" style="display: flex; gap: clamp(0.5rem, 1.5vw, 1.5rem); width: min(95%, 950px); justify-content: center; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: min(100%, 420px);">
+                <p style="font-size: var(--small-size); color: var(--cyan); margin-bottom: var(--element-gap); font-family: 'Orbitron', sans-serif;">架构拓扑</p>
+                <img src="https://fishercms-1253542902.cos.ap-singapore.myqcloud.com/blog/images/architecture-v3.png" alt="SH-WEB 架构图" style="max-height: min(38vh, 320px); width: 100%; object-fit: contain; border-radius: 8px; border: 1px solid rgba(0,255,204,0.2);">
+            </div>
+            <div style="flex: 1; min-width: min(100%, 420px);">
+                <p style="font-size: var(--small-size); color: var(--magenta); margin-bottom: var(--element-gap); font-family: 'Orbitron', sans-serif;">智能顾问视图</p>
+                <img src="https://fishercms-1253542902.cos.ap-singapore.myqcloud.com/blog/images/SH-WEB-ARCH.png" alt="智能顾问架构图" style="max-height: min(38vh, 320px); width: 100%; object-fit: contain; border-radius: 8px; border: 1px solid rgba(255,0,170,0.2);">
+            </div>
+        </div>
+    </div>
+    <span class="slide-num">02 / 13</span>
+</section>
+
+<!-- ===================== SLIDE 3: 传统重保的痛点 ===================== -->
+<section class="slide" id="slide-3">
+    <div class="corner-decor tl decorative"></div>
+    <div class="corner-decor br decorative"></div>
+    <div class="slide-content" style="text-align: center; gap: var(--content-gap);">
+        <h2 class="animate-in">传统重保的痛点</h2>
+        <div class="summary-grid animate-in">
+            <div class="pain-card">
+                <div class="card-icon">&#x1F4CB;</div>
+                <h3>资源清单过期</h3>
+                <p>手工整理 Excel 资源清单，信息从生成那一刻就已经过期，无法反映真实线上状态</p>
+            </div>
+            <div class="pain-card">
+                <div class="card-icon">&#x1F5A5;&#xFE0F;</div>
+                <h3>风险容量穿梭</h3>
+                <p>多个控制台页面反复穿梭，风险看配置、容量看曲线，指标维度各异极易遗漏</p>
+            </div>
+            <div class="pain-card">
+                <div class="card-icon">&#x1F4E7;</div>
+                <h3>沟通成本高</h3>
+                <p>邮件传文档反复 3-4 轮对齐，重保筹备周期需要 5-7 天才能完成</p>
+            </div>
+        </div>
+    </div>
+    <span class="slide-num">03 / 13</span>
+</section>
+
+<!-- ===================== SLIDE 4: 转折：智能顾问 CloudQ 护航 ===================== -->
+<section class="slide" id="slide-4">
+    <div class="corner-decor tl decorative"></div>
+    <div class="corner-decor br decorative"></div>
+    <div class="slide-content" style="text-align: center; gap: var(--content-gap);">
+        <h2 class="animate-in">转折：智能顾问 CloudQ 护航</h2>
+        <div class="neon-card animate-in" style="text-align: center;">
+            <p style="font-size: var(--body-size); color: var(--text-secondary); margin-bottom: var(--element-gap);">基于架构图的智能护航能力，一句话完成全流程</p>
+            <div class="skill-tags">
+                <span class="skill-tag">&#x1F680; 发起标准护航</span>
+                <span class="skill-tag">&#x1F527; 发起自助护航</span>
+                <span class="skill-tag">&#x1F50D; 查询护航状态</span>
+                <span class="skill-tag">&#x274C; 取消护航</span>
+                <span class="skill-tag">&#x1F4E7; 邮箱管理</span>
+                <span class="skill-tag">&#x1F4CA; 巡检报告</span>
+            </div>
+        </div>
+        <div class="loop-badge animate-in">
+            发起 <span class="arrow">&rarr;</span> 巡检 <span class="arrow">&rarr;</span> 协作 <span class="arrow">&rarr;</span> 总结
+        </div>
+    </div>
+    <span class="slide-num">04 / 13</span>
+</section>
+
+<!-- ===================== SLIDE 5: 护航前：一句话发起 (企微对话) ===================== -->
+<section class="slide" id="slide-5">
+    <div class="corner-decor tl decorative"></div>
+    <div class="corner-decor br decorative"></div>
+    <div class="slide-content" style="text-align: center; gap: var(--element-gap);">
+        <h2 class="animate-in" style="margin-bottom: 0;">护航前：一句话发起</h2>
+        <div class="phone-frame animate-in">
+            <div class="wechat-header">
+                <div style="display:flex; align-items:center; gap:8px; flex:1;">
+                    <span style="cursor:pointer;">&larr;</span>
+                    <div class="chat-avatar">Q</div>
+                    <span>CloudQ 智能顾问</span>
+                </div>
+                <span style="font-size: 0.75em; color: #999;">企业微信</span>
+            </div>
+            <div class="wechat-chat">
+                <div class="msg-time">09:30</div>
+                <div class="msg-row user">
+                    <div class="chat-avatar user-avatar" style="font-size:12px;">U</div>
+                    <div class="msg-bubble">帮我为 SH-WEB 架构图发起护航，护航时间 4 月 15 日至 4 月 17 日，原因是技术峰会活动保障</div>
+                </div>
+                <div class="msg-row bot">
+                    <div class="chat-avatar">Q</div>
+                    <div class="msg-bubble">
+                        <div class="chat-section-title">&#x1F4CB; 护航信息确认</div>
+                        <div class="chat-mono">
+                            架构图: arch-kklvi9b4<br>
+                            时间: 2026-04-15 ~ 04-17<br>
+                            原因: 技术峰会活动保障
+                        </div>
+                        <hr class="chat-divider">
+                        <div class="chat-section-title">关联资源：</div>
+                        <div class="chat-mono">
+                            CLB x1 | CVM x2 | TDSQL-C x1<br>
+                            Redis x1 | COS x1
+                        </div>
+                        <div style="margin-top:4px; font-size: clamp(0.55rem, 0.9vw, 0.72rem); color: #666;">
+                            护航需要的信息都在架构图里一目了然
+                        </div>
+                        <div style="margin-top:4px;">请确认是否发起？</div>
+                    </div>
+                </div>
+                <div class="msg-row user">
+                    <div class="chat-avatar user-avatar" style="font-size:12px;">U</div>
+                    <div class="msg-bubble">确认</div>
+                </div>
+                <div class="msg-row bot">
+                    <div class="chat-avatar">Q</div>
+                    <div class="msg-bubble">
+                        <span class="chat-status-ok">&#x2705; 护航已成功发起！</span>
+                        <div style="font-size: clamp(0.5rem, 0.8vw, 0.68rem); color: #666; margin-top: 3px;">护航期间将持续巡检，您可随时查询状态和报告</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <span class="slide-num">05 / 13</span>
+</section>
+
+<!-- ===================== SLIDE 6: 护航中：随时获取巡检报告 (企微对话) ===================== -->
+<section class="slide" id="slide-6">
+    <div class="corner-decor tl decorative"></div>
+    <div class="corner-decor br decorative"></div>
+    <div class="slide-content" style="text-align: center; gap: var(--element-gap);">
+        <h2 class="animate-in" style="margin-bottom: 0;">护航中：巡检报告</h2>
+        <div class="phone-frame animate-in">
+            <div class="wechat-header">
+                <div style="display:flex; align-items:center; gap:8px; flex:1;">
+                    <span style="cursor:pointer;">&larr;</span>
+                    <div class="chat-avatar">Q</div>
+                    <span>CloudQ 智能顾问</span>
+                </div>
+                <span style="font-size: 0.75em; color: #999;">企业微信</span>
+            </div>
+            <div class="wechat-chat">
+                <div class="msg-time">04-15 14:00</div>
+                <div class="msg-row user">
+                    <div class="chat-avatar user-avatar" style="font-size:12px;">U</div>
+                    <div class="msg-bubble">查询 SH-WEB 护航巡检报告</div>
+                </div>
+                <div class="msg-row bot">
+                    <div class="chat-avatar">Q</div>
+                    <div class="msg-bubble">
+                        <div class="chat-section-title">&#x1F4CA; 巡检评分：<span class="chat-status-warn">79/100</span></div>
+                        <hr class="chat-divider">
+                        <div class="chat-section-title" style="color:#fa5151;">&#x1F534; 高危项：</div>
+                        <div class="chat-mono">
+                            &bull; Redis 开启高危命令 (KEYS/FLUSHALL)<br>
+                            &bull; TDSQL-C 使用 root 账号连接
+                        </div>
+                        <hr class="chat-divider">
+                        <div class="chat-section-title" style="color:#ff9800;">&#x1F7E1; 警告项：</div>
+                        <div class="chat-mono">
+                            &bull; CVM 为竞价实例，存在回收风险<br>
+                            &bull; 单可用区部署，无跨 AZ 容灾
+                        </div>
+                        <hr class="chat-divider">
+                        <div class="chat-section-title" style="color:#07c160;">&#x1F7E2; 容量状态：</div>
+                        <div class="chat-mono">
+                            CPU: 1.29% | MEM: 21.08%<br>
+                            <span class="chat-status-ok">容量充足</span>
+                        </div>
+                        <hr class="chat-divider">
+                        <div style="font-size: clamp(0.5rem, 0.8vw, 0.68rem); color: #666; margin-top: 3px;">
+                            &#x1F4CE; 完整报告已生成，可点击下载
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <span class="slide-num">06 / 13</span>
+</section>
+
+<!-- ===================== SLIDE 7: 护航中：架构图在线协作 ===================== -->
+<section class="slide" id="slide-7">
+    <div class="corner-decor tl decorative"></div>
+    <div class="corner-decor br decorative"></div>
+    <div class="slide-content" style="text-align: center; gap: var(--content-gap);">
+        <h2 class="animate-in">护航中：架构图在线协作</h2>
+        <div class="summary-grid animate-in">
+            <div class="summary-card">
+                <div class="card-icon">&#x1F4D0;</div>
+                <h3 style="color: var(--cyan);">自动开启协作</h3>
+                <p>标准护航自动开启架构图协作权限，无需手动配置</p>
+            </div>
+            <div class="summary-card" style="border-color: rgba(255, 0, 170, 0.25);">
+                <div class="card-icon">&#x1F3AF;</div>
+                <h3 style="color: var(--magenta);">专家在线标注</h3>
+                <p>腾讯云架构师直接在架构图上标注风险，精准定位问题</p>
+            </div>
+            <div class="summary-card">
+                <div class="card-icon">&#x1F504;</div>
+                <h3 style="color: var(--cyan);">告别邮件对齐</h3>
+                <p>不再需要邮件传文档来回对齐，所有协作在架构图上完成</p>
+            </div>
+        </div>
+        <div class="neon-card magenta animate-in" style="text-align: center; width: min(90%, 600px);">
+            <p style="font-size: var(--body-size); color: var(--text-primary);">
+                传统模式：邮件传文档 &rarr; 反复 3-4 轮对齐<br>
+                <span style="color: var(--success); font-weight: 600;">CloudQ 模式：架构图实时协作 &rarr; 所见即所得</span>
+            </p>
+        </div>
+    </div>
+    <span class="slide-num">07 / 13</span>
+</section>
+
+<!-- ===================== SLIDE 8: 护航后：一键获取总结 (企微对话) ===================== -->
+<section class="slide" id="slide-8">
+    <div class="corner-decor tl decorative"></div>
+    <div class="corner-decor br decorative"></div>
+    <div class="slide-content" style="text-align: center; gap: var(--element-gap);">
+        <h2 class="animate-in" style="margin-bottom: 0;">护航后：一键总结</h2>
+        <div class="phone-frame animate-in">
+            <div class="wechat-header">
+                <div style="display:flex; align-items:center; gap:8px; flex:1;">
+                    <span style="cursor:pointer;">&larr;</span>
+                    <div class="chat-avatar">Q</div>
+                    <span>CloudQ 智能顾问</span>
+                </div>
+                <span style="font-size: 0.75em; color: #999;">企业微信</span>
+            </div>
+            <div class="wechat-chat">
+                <div class="msg-time">04-18 10:00</div>
+                <div class="msg-row user">
+                    <div class="chat-avatar user-avatar" style="font-size:12px;">U</div>
+                    <div class="msg-bubble">护航已结束，帮我生成护航总结</div>
+                </div>
+                <div class="msg-row bot">
+                    <div class="chat-avatar">Q</div>
+                    <div class="msg-bubble">
+                        <div class="chat-section-title">&#x1F4DD; 护航总结报告</div>
+                        <div class="chat-mono">
+                            护航周期: 04-15 ~ 04-17<br>
+                            可用性: <span class="chat-status-ok">100%</span><br>
+                            故障事件: <span class="chat-status-ok">0 起</span>
+                        </div>
+                        <hr class="chat-divider">
+                        <div class="chat-section-title" style="color:#ff9800;">&#x1F527; 待治理项：</div>
+                        <div class="chat-mono">
+                            &bull; Redis 高危命令需禁用<br>
+                            &bull; TDSQL-C 创建业务专用账号<br>
+                            &bull; 增加跨 AZ 部署提升容灾
+                        </div>
+                        <hr class="chat-divider">
+                        <div style="font-size: clamp(0.5rem, 0.8vw, 0.68rem); color: #666; margin-top: 3px;">
+                            待治理项已同步至架构图风险列表
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <span class="slide-num">08 / 13</span>
+</section>
+
+<!-- ===================== SLIDE 9: 全流程对比 ===================== -->
+<section class="slide" id="slide-9">
+    <div class="corner-decor tl decorative"></div>
+    <div class="corner-decor br decorative"></div>
+    <div class="slide-content" style="text-align: center; gap: var(--content-gap);">
+        <h2 class="animate-in">全流程对比</h2>
+        <table class="compare-table animate-in">
+            <thead>
+                <tr>
+                    <th style="text-align:left;">环节</th>
+                    <th>&#x1F4CB; 传统方式</th>
+                    <th>&#x1F680; CloudQ 护航</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="label-col">资源梳理</td>
+                    <td class="old-way">半天整理 Excel</td>
+                    <td class="new-way">秒级 &mdash; 架构图自动关联</td>
+                </tr>
+                <tr>
+                    <td class="label-col">风险容量</td>
+                    <td class="old-way">多个控制台反复穿梭</td>
+                    <td class="new-way">一句话获取巡检报告</td>
+                </tr>
+                <tr>
+                    <td class="label-col">团队协作</td>
+                    <td class="old-way">邮件 3-4 轮对齐</td>
+                    <td class="new-way">架构图在线协作</td>
+                </tr>
+                <tr>
+                    <td class="label-col">筹备周期</td>
+                    <td class="old-way">5-7 天</td>
+                    <td class="new-way">分钟级</td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="glow-label animate-in">效率提升：天级 &rarr; 分钟级</div>
+    </div>
+    <span class="slide-num">09 / 13</span>
+</section>
+
+<!-- ===================== SLIDE 10: 标准护航 vs 自助护航 ===================== -->
+<section class="slide" id="slide-10">
+    <div class="corner-decor tl decorative"></div>
+    <div class="corner-decor br decorative"></div>
+    <div class="slide-content" style="text-align: center; gap: var(--content-gap);">
+        <h2 class="animate-in">标准护航 vs 自助护航</h2>
+        <div class="two-col-grid animate-in">
+            <div class="neon-card" style="text-align: left;">
+                <h3 style="text-align: center; margin-bottom: var(--element-gap); color: var(--cyan); font-size: clamp(0.8rem, 1.5vw, 1.1rem);">&#x1F527; 自助护航</h3>
+                <ul class="cyber-list">
+                    <li><strong style="color:var(--cyan);">适用范围</strong>：所有用户均可使用</li>
+                    <li><strong style="color:var(--cyan);">巡检方式</strong>：系统自动巡检</li>
+                    <li><strong style="color:var(--cyan);">报告频率</strong>：每日自动日报</li>
+                    <li><strong style="color:var(--cyan);">协作模式</strong>：自主查看报告</li>
+                </ul>
+            </div>
+            <div class="neon-card magenta" style="text-align: left;">
+                <h3 style="text-align: center; margin-bottom: var(--element-gap); color: var(--magenta); font-size: clamp(0.8rem, 1.5vw, 1.1rem);">&#x1F680; 标准护航</h3>
+                <ul class="cyber-list">
+                    <li><strong style="color:var(--magenta);">适用范围</strong>：企业版 / 旗舰版</li>
+                    <li><strong style="color:var(--magenta);">巡检方式</strong>：腾讯云专家保障</li>
+                    <li><strong style="color:var(--magenta);">报告质量</strong>：专业深度报告</li>
+                    <li><strong style="color:var(--magenta);">协作模式</strong>：架构图在线协作</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <span class="slide-num">10 / 13</span>
+</section>
+
+<!-- ===================== SLIDE 11: 核心价值 ===================== -->
+<section class="slide" id="slide-11">
+    <div class="corner-decor tl decorative"></div>
+    <div class="corner-decor br decorative"></div>
+    <div class="slide-content" style="text-align: center; gap: var(--content-gap);">
+        <h2 class="animate-in">核心价值</h2>
+        <div class="summary-grid animate-in">
+            <div class="summary-card">
+                <div class="card-icon">&#x1F4D0;</div>
+                <h3 style="color: var(--cyan);">架构图驱动</h3>
+                <p style="color: var(--danger); font-weight: 600; margin-bottom: 4px;">离线文档驱动 &rarr;</p>
+                <p>以架构图为核心，资源关系实时同步，告别过期 Excel</p>
+            </div>
+            <div class="summary-card" style="border-color: rgba(255, 0, 170, 0.25);">
+                <div class="card-icon">&#x1F916;</div>
+                <h3 style="color: var(--magenta);">AI 自动巡检</h3>
+                <p style="color: var(--danger); font-weight: 600; margin-bottom: 4px;">人工逐项检查 &rarr;</p>
+                <p>AI 自动巡检评分，高危风险即时预警，零人工干预</p>
+            </div>
+            <div class="summary-card">
+                <div class="card-icon">&#x1F91D;</div>
+                <h3 style="color: var(--cyan);">在线实时协作</h3>
+                <p style="color: var(--danger); font-weight: 600; margin-bottom: 4px;">邮件反复沟通 &rarr;</p>
+                <p>架构图在线协作，专家直接标注，所见即所得</p>
+            </div>
+        </div>
+    </div>
+    <span class="slide-num">11 / 13</span>
+</section>
+
+<!-- ===================== SLIDE 12: ===================== -->
+<section class="slide" id="slide-12">
+    <div class="corner-decor tl decorative"></div>
+    <div class="corner-decor br decorative"></div>
+    <div class="slide-content" style="text-align: center; gap: var(--content-gap);">
+        <h2 class="animate-in">重保护航：从被动到主动</h2>
+        <ul class="insight-list animate-in">
+            <li>
+                <strong>架构图即资源清单</strong> &mdash; 不再依赖手工 Excel，架构图自动关联云资源，信息永远实时准确
+            </li>
+            <li>
+                <strong>一句话完成全流程</strong> &mdash; 通过企微对话即可发起护航、查看报告、获取总结，零学习成本
+            </li>
+            <li>
+                <strong>协作效率质的飞跃</strong> &mdash; 从邮件 3-4 轮对齐到架构图实时协作，筹备周期从天级缩短到分钟级
+            </li>
+        </ul>
+    </div>
+    <span class="slide-num">12 / 13</span>
+</section>
+
+<!-- ===================== SLIDE 13: End ===================== -->
+<section class="slide" id="slide-13">
+    <div class="corner-decor tl decorative"></div>
+    <div class="corner-decor tr decorative"></div>
+    <div class="corner-decor bl decorative"></div>
+    <div class="corner-decor br decorative"></div>
+    <div class="slide-content" style="text-align: center; gap: var(--content-gap);">
+        <div class="animate-in">
+            <p class="end-tagline">CloudQ: Just Q IT!</p>
+        </div>
+        <div class="animate-in">
+            <div class="loop-badge" style="font-size: clamp(0.8rem, 1.5vw, 1.1rem);">
+                发起 <span class="arrow">&rarr;</span> 巡检 <span class="arrow">&rarr;</span> 协作 <span class="arrow">&rarr;</span> 总结
+            </div>
+        </div>
+        <p class="brand animate-in" style="margin-top: var(--content-gap);">腾讯云智能顾问 &nbsp;|&nbsp; CloudQ Escort Guard</p>
+        <a href="http://111.229.134.62/article/23" target="_blank" class="end-article-link animate-in">查看完整文章：从表格到架构图再到IM &rarr;</a>
+    </div>
+    <span class="slide-num">13 / 13</span>
+</section>
+
+<script>
+(function() {
+    'use strict';
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    let currentSlide = 0;
+
+    // Build nav dots
+    const navDotsContainer = document.getElementById('navDots');
+    slides.forEach((_, i) => {
+        const dot = document.createElement('div');
+        dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+        dot.addEventListener('click', () => goToSlide(i));
+        navDotsContainer.appendChild(dot);
+    });
+
+    function updateUI() {
+        // Update dots
+        document.querySelectorAll('.nav-dot').forEach((dot, i) => {
+            dot.classList.toggle('active', i === currentSlide);
+        });
+        // Update progress bar
+        const progress = ((currentSlide + 1) / totalSlides) * 100;
+        document.getElementById('progressBar').style.width = progress + '%';
+        // Activate slide animations
+        slides.forEach((slide, i) => {
+            slide.classList.toggle('active', i === currentSlide);
+        });
+    }
+
+    function goToSlide(index) {
+        if (index < 0 || index >= totalSlides) return;
+        currentSlide = index;
+        slides[currentSlide].scrollIntoView({ behavior: 'smooth' });
+        updateUI();
+    }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', function(e) {
+        switch(e.key) {
+            case 'ArrowRight':
+            case 'ArrowDown':
+            case ' ':
+                e.preventDefault();
+                goToSlide(currentSlide + 1);
+                break;
+            case 'ArrowLeft':
+            case 'ArrowUp':
+                e.preventDefault();
+                goToSlide(currentSlide - 1);
+                break;
+            case 'Home':
+                e.preventDefault();
+                goToSlide(0);
+                break;
+            case 'End':
+                e.preventDefault();
+                goToSlide(totalSlides - 1);
+                break;
+        }
+    });
+
+    // Scroll-based detection
+    let scrollTimeout;
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting && entry.intersectionRatio > 0.5) {
+                const index = Array.from(slides).indexOf(entry.target);
+                if (index !== -1 && index !== currentSlide) {
+                    currentSlide = index;
+                    updateUI();
+                }
+            }
+        });
+    }, { threshold: 0.5 });
+
+    slides.forEach(slide => observer.observe(slide));
+
+    // Touch support
+    let touchStartY = 0;
+    let touchStartX = 0;
+    document.addEventListener('touchstart', function(e) {
+        touchStartY = e.touches[0].clientY;
+        touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+
+    document.addEventListener('touchend', function(e) {
+        const deltaY = touchStartY - e.changedTouches[0].clientY;
+        const deltaX = touchStartX - e.changedTouches[0].clientX;
+        // Only respond to primarily vertical swipes
+        if (Math.abs(deltaY) > Math.abs(deltaX) && Math.abs(deltaY) > 50) {
+            if (deltaY > 0) {
+                goToSlide(currentSlide + 1);
+            } else {
+                goToSlide(currentSlide - 1);
+            }
+        }
+    }, { passive: true });
+
+    // Init
+    updateUI();
+
+    // Image lightbox
+    const overlay = document.createElement('div');
+    overlay.className = 'lightbox-overlay';
+    overlay.innerHTML = '<button class="lightbox-close">&times;</button><img src="" alt="">';
+    document.body.appendChild(overlay);
+    const lbImg = overlay.querySelector('img');
+    const lbClose = overlay.querySelector('.lightbox-close');
+
+    function openLightbox(src, alt) {
+        lbImg.src = src;
+        lbImg.alt = alt || '';
+        overlay.classList.add('active');
+    }
+    function closeLightbox() {
+        overlay.classList.remove('active');
+        lbImg.src = '';
+    }
+    overlay.addEventListener('click', function(e) {
+        if (e.target === overlay) closeLightbox();
+    });
+    lbClose.addEventListener('click', closeLightbox);
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && overlay.classList.contains('active')) {
+            closeLightbox();
+            e.stopPropagation();
+        }
+    });
+    document.querySelectorAll('.slide-content img').forEach(function(img) {
+        if (img.closest('.chat-avatar')) return;
+        img.style.cursor = 'zoom-in';
+        img.addEventListener('click', function(e) {
+            e.stopPropagation();
+            openLightbox(this.src, this.alt);
+        });
+    });
+
+})();
+</script>
+</body>
+</html>
