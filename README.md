@@ -2,8 +2,6 @@
 
 基于真实运行的三层 Web 博客服务，通过故障注入与架构护航实战，验证腾讯云智能顾问(TSA) CloudQ 的架构评估、日志分析、云监控和护航保障能力。
 
-**在线访问**：[fisher.cool](http://fisher.cool)
-
 ## 项目简介
 
 本项目是一个完整的技术博客平台，同时作为腾讯云智能顾问(TSA)的实验载体。通过在真实云上架构中注入故障、发起护航保障，验证 CloudQ 的智能运维能力。
@@ -12,7 +10,7 @@
 - Node.js Express 博客应用（文章 + 演示文稿）
 - 4 轮故障注入实验报告
 - 架构护航实战案例
-- 6 套 HTML 演示文稿（Neon Cyber 主题）
+- 5 套 HTML 演示文稿（Neon Cyber 主题）
 - 跳板机一键部署脚本
 
 ## 架构概览
@@ -82,34 +80,43 @@
 
 ## 快速开始
 
-### 环境要求
+### 第一步：通过智能顾问云部署快速购买资源
 
-- Node.js 18+
-- MySQL 5.7+ / TDSQL-C
-- Redis 5+
-- （可选）COS 存储桶（图片存储）
+推荐使用腾讯云智能顾问的**云部署**功能一键购买本架构所需的全部云资源（CVM、CLB、TDSQL-C、Redis、COS 等），避免手动逐个配置：
 
-### 安装部署
+> [智能顾问云部署 — 快速创建云上架构](https://advisor.cloud.tencent.com/blog-detail/1990339781602672640)
+
+云部署会自动完成 VPC 网络规划、安全组配置、资源关联等基础设施搭建，购买完成后即可获得一套可用的云上环境。
+
+### 第二步：使用 CodeBuddy CLI 部署代码
+
+资源就绪后，SSH 登录到云服务器，使用 [CodeBuddy CLI](https://cnb.cool/codebuddy/codebuddy-code) 在服务器上直接部署代码：
 
 ```bash
-# 1. 克隆项目
+# 1. 在云服务器上安装 CodeBuddy CLI（如未安装）
+# 参考：https://cnb.cool/codebuddy/codebuddy-code
+
+# 2. 克隆项目
 git clone https://github.com/fisherhhyu/cloudq_exp_01.git
 cd cloudq_exp_01
 
-# 2. 安装依赖
+# 3. 安装依赖
 npm install --production
 
-# 3. 配置环境变量
+# 4. 配置环境变量（填入云部署创建的资源地址）
 cp .env.example .env
-# 编辑 .env 填入实际的数据库、Redis、COS 配置
+# 编辑 .env，填入 TDSQL-C 地址、Redis 地址、COS 配置等
+# 这些信息可在云部署完成后的资源详情中获取
 
-# 4. 初始化数据库
+# 5. 初始化数据库
 # 创建 tech_blog 数据库和 articles 表（参考 models/article.js）
 
-# 5. 启动服务
+# 6. 启动服务
 node app.js
 # 或使用 systemd 管理（参考 startup.sh）
 ```
+
+使用 CodeBuddy CLI，你还可以直接在服务器上完成代码修改、故障注入实验、CloudQ 查询等操作，无需在本地和服务器之间来回切换。
 
 ### 环境变量
 
@@ -216,6 +223,12 @@ CVM 包年包月 x2          → 竞价实例 + AS 弹性伸缩
 手动同步代码             → GitHub + 一键部署
 月成本 ~580 元           → ~90-190 元 (节省 67%-84%)
 ```
+
+## 相关链接
+
+- [腾讯云智能顾问(TSA)](https://cloud.tencent.com/product/advisor) — 架构评估、护航保障、风险巡检
+- [智能顾问云部署](https://advisor.cloud.tencent.com/blog-detail/1990339781602672640) — 一键购买本架构所需云资源
+- [CodeBuddy CLI](https://cnb.cool/codebuddy/codebuddy-code) — 在云服务器上直接开发和部署
 
 ## 许可
 
