@@ -759,11 +759,11 @@ h3 {
         <h2 class="animate-in">故障设计</h2>
         <p class="animate-in" style="color: var(--text-secondary); font-size: var(--body-size);">篡改 Redis 连接地址，模拟缓存服务不可达</p>
         <div class="diff-block animate-in">
-            <span class="diff-remove">- REDIS_HOST=172.17.0.14</span>
-            <span class="diff-add">+ REDIS_HOST=172.17.0.199</span>
+            <span class="diff-remove">- REDIS_HOST=10.0.0.20</span>
+            <span class="diff-add">+ REDIS_HOST=10.0.0.199</span>
         </div>
         <div class="neon-card magenta animate-in" style="text-align: center;">
-            <p style="font-size: var(--body-size);">地址 <strong style="color:var(--danger)">172.17.0.199</strong> 不存在 &rarr; Redis 连接超时/拒绝</p>
+            <p style="font-size: var(--body-size);">地址 <strong style="color:var(--danger)">10.0.0.199</strong> 不存在 &rarr; Redis 连接超时/拒绝</p>
             <p class="glow-label">预期: 所有缓存读取失败，回退到 MySQL</p>
         </div>
     </div>
@@ -823,7 +823,7 @@ h3 {
         <h2 class="animate-in">故障注入</h2>
         <div class="terminal animate-in">
             <span class="comment"># 修改 Redis 连接地址</span><br>
-            <span class="prompt">$</span> sed -i 's/REDIS_HOST=172.17.0.14/REDIS_HOST=172.17.0.199/' .env<br>
+            <span class="prompt">$</span> sed -i 's/REDIS_HOST=10.0.0.20/REDIS_HOST=10.0.0.199/' .env<br>
             <span class="prompt">$</span> pm2 restart tech-blog<br>
             <span class="comment"># 验证故障效果</span><br>
             <span class="prompt">$</span> curl -w "time: %{time_total}s\n" http://localhost:3000/<br>
@@ -866,7 +866,7 @@ h3 {
                         <div class="chat-section-title">Redis 风险项检测结果：</div>
                         <div class="chat-mono">
                             <span class="chat-status-warn">&#x26A0;&#xFE0F; Redis 连接异常</span><br>
-                            连接地址 172.17.0.199:6379 不可达
+                            连接地址 10.0.0.199:6379 不可达
                         </div>
                         <hr class="chat-divider">
                         <div class="chat-section-title">可靠性支柱影响：</div>
@@ -914,7 +914,7 @@ h3 {
                         <div class="chat-mono">
                             <span class="chat-status-warn">Redis connection error:</span><br>
                             connect ECONNREFUSED<br>
-                            172.17.0.199:6379
+                            10.0.0.199:6379
                         </div>
                         <div style="color:#999; font-size: clamp(0.5rem, 0.8vw, 0.68rem); margin: 3px 0;">... 持续高频报错, 每次请求均触发</div>
                         <hr class="chat-divider">
@@ -925,7 +925,7 @@ h3 {
                         </div>
                         <hr class="chat-divider">
                         <div style="margin-top: 4px;">
-                            <strong>结论:</strong> Redis 缓存服务地址 <span class="chat-status-warn">配置错误</span>，172.17.0.199 不存在
+                            <strong>结论:</strong> Redis 缓存服务地址 <span class="chat-status-warn">配置错误</span>，10.0.0.199 不存在
                         </div>
                     </div>
                 </div>
@@ -943,7 +943,7 @@ h3 {
         <h2 class="animate-in">故障回滚</h2>
         <div class="terminal animate-in">
             <span class="comment"># 恢复 Redis 连接地址</span><br>
-            <span class="prompt">$</span> sed -i 's/REDIS_HOST=172.17.0.199/REDIS_HOST=172.17.0.14/' .env<br>
+            <span class="prompt">$</span> sed -i 's/REDIS_HOST=10.0.0.199/REDIS_HOST=10.0.0.20/' .env<br>
             <span class="prompt">$</span> pm2 restart tech-blog<br>
             <span class="comment"># 验证恢复</span><br>
             <span class="prompt">$</span> curl -w "time: %{time_total}s\n" http://localhost:3000/<br>
@@ -979,7 +979,7 @@ h3 {
                 <div class="card-icon">&#x1F50D;</div>
                 <h3 style="color: var(--magenta);">CLS 日志</h3>
                 <p style="color: var(--cyan); font-weight: 600; margin-bottom: 4px;">定位</p>
-                <p>ECONNREFUSED 172.17.0.199:6379<br>精确定位错误配置地址</p>
+                <p>ECONNREFUSED 10.0.0.199:6379<br>精确定位错误配置地址</p>
             </div>
         </div>
         <div class="loop-badge animate-in">
@@ -1021,7 +1021,7 @@ h3 {
                 <li>故障类型: <strong style="color:var(--danger)">Redis 缓存连接地址错误</strong></li>
                 <li>正常响应: <strong style="color:var(--success)">~8ms</strong> &rarr; 故障响应: <strong style="color:var(--danger)">3000ms+</strong></li>
                 <li>Well-Architected 检测: <strong style="color:var(--cyan)">Redis 连接异常 + 可靠性评分下降</strong></li>
-                <li>CLS 日志定位: <strong style="color:var(--cyan)">ECONNREFUSED 172.17.0.199:6379</strong></li>
+                <li>CLS 日志定位: <strong style="color:var(--cyan)">ECONNREFUSED 10.0.0.199:6379</strong></li>
                 <li>回滚验证: <strong style="color:var(--success)">响应恢复 8ms，Redis 连接正常</strong></li>
             </ul>
         </div>
@@ -1048,7 +1048,7 @@ h3 {
             </div>
         </div>
         <p class="brand animate-in" style="margin-top: var(--content-gap);">腾讯云智能顾问 &nbsp;|&nbsp; CloudQ Architecture Governance</p>
-        <a href="http://111.229.134.62/article/17" target="_blank" class="end-article-link animate-in">查看实验报告详情：Redis 缓存层连接故障 &rarr;</a>
+        <a href="http://example.com/article/17" target="_blank" class="end-article-link animate-in">查看实验报告详情：Redis 缓存层连接故障 &rarr;</a>
     </div>
     <span class="slide-num">13 / 13</span>
 </section>
